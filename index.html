@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raise a Floppa 2 — Vault & Rebirth Tracker</title>
+  <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-[#0f1117] text-gray-100 min-h-screen p-4 md:p-8 flex justify-center font-sans">
+  <div class="w-full max-w-2xl space-y-6">
+    <header class="flex items-center justify-between border-b border-gray-800 pb-4">
+      <div>
+        <h1 class="text-2xl font-bold text-white">Raise a Floppa 2 Tracker</h1>
+        <p class="text-sm text-gray-400">Flopptonium Stash, 25-Slot Vault & Time Cube Calculator</p>
+      </div>
+      <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+        Vault: <span id="headerVault">0</span> / 25
+      </span>
+    </header>
+
+    <section class="bg-[#161922] border border-gray-800 rounded-xl p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-lg font-semibold text-emerald-400">Flopptonium in Vault</h2>
+          <p class="text-xs text-gray-400">60s of 5x cash per piece (1 slot each)</p>
+        </div>
+        <div class="text-right">
+          <span class="text-xs text-gray-400 block">Total 5x Time</span>
+          <span id="boostTime" class="text-lg font-bold text-white">0m 0s</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between bg-[#0f1117] border border-gray-800 rounded-lg p-4">
+        <button onclick="changeFlop(-1)" class="w-11 h-11 rounded-lg bg-gray-800 hover:bg-gray-700 text-xl font-bold">−</button>
+        <div class="text-center">
+          <input id="flopInput" type="number" min="0" max="25" value="0" onchange="setFlop(this.value)" class="w-20 text-center bg-transparent text-3xl font-extrabold text-white focus:outline-none" />
+          <span class="block text-xs text-gray-500 uppercase">Flopptonium</span>
+        </div>
+        <button onclick="changeFlop(1)" class="w-11 h-11 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xl font-bold">+</button>
+      </div>
+
+      <div class="flex items-center justify-between bg-[#0f1117]/60 border border-gray-800 rounded-lg px-4 py-3">
+        <div>
+          <span class="text-sm font-medium text-gray-200">Emergency Reserve Limit</span>
+          <p class="text-xs text-gray-500">Asks "Are you sure?" before dropping below this</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="changeReserve(-1)" class="w-8 h-8 rounded bg-gray-800 hover:bg-gray-700 font-bold">−</button>
+          <input id="reserveInput" type="number" min="0" max="25" value="0" onchange="setReserve(this.value)" class="w-12 text-center bg-gray-900 border border-gray-700 rounded py-1 text-sm font-bold text-amber-400" />
+          <button onclick="changeReserve(1)" class="w-8 h-8 rounded bg-gray-800 hover:bg-gray-700 font-bold">+</button>
+        </div>
+      </div>
+
+      <div id="advisorBox" class="rounded-lg p-3.5 border text-sm bg-gray-800/40 border-gray-700 text-gray-300"></div>
+
+      <div class="flex gap-3">
+        <button id="startBtn" onclick="tryStartCountdown()" class="flex-1 py-3 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 font-semibold text-white">
+          Start Countdown (−1 Flopptonium)
+        </button>
+        <button onclick="resetTimer()" class="py-3 px-4 rounded-lg bg-gray-800 hover:bg-gray-700 text-sm text-gray-300">
+          Reset Timer
+        </button>
+      </div>
+
+      <div id="confirmBox" class="hidden rounded-lg bg-amber-500/10 border border-amber-500/30 p-3.5 flex items-center justify-between gap-3">
+        <p class="text-xs text-amber-200 font-medium">⚠️ Are you sure? This will drop you below your emergency reserve limit!</p>
+        <div class="flex gap-2">
+          <button onclick="startCountdown()" class="px-3 py-1.5 rounded bg-amber-500 text-black font-bold text-xs">Yes</button>
+          <button onclick="hideConfirm()" class="px-3 py-1.5 rounded bg-gray-800 text-gray-200 text-xs">Cancel</button>
+        </div>
+      </div>
+
+      <div class="bg-[#0f1117] border border-gray-800 rounded-lg p-3">
+        <div class="flex justify-between text-xs mb-1.5">
+          <span class="text-gray-400">Active 5x Boost Timer</span>
+          <span id="timerText" class="font-mono font-bold text-emerald-400">60s</span>
+        </div>
+        <div class="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden">
+          <div id="timerBar" class="h-full bg-emerald-500 transition-all duration-200" style="width:100%"></div>
+        </div>
+      </div>
+    </section>
+    <section class="bg-[#161922] border border-gray-800 rounded-xl p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-lg font-semibold text-purple-400">Rebirth Time Cube Calculator</h2>
+          <p class="text-xs text-gray-400">Exact price based on total rebirths</p>
+        </div>
+        <div class="text-right">
+          <span class="text-xs text-gray-400 block">Next Cube Cost</span>
+          <span id="cubeCost" class="text-xl font-extrabold text-amber-400">$100q Cash</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between bg-[#0f1117] border border-gray-800 rounded-lg p-3.5">
+        <span class="text-sm font-medium">Current Total Rebirths:</span>
+        <div class="flex items-center gap-2">
+          <button onclick="changeRebirths(-1)" class="w-9 h-9 rounded-lg bg-gray-800 hover:bg-gray-700 font-bold">−</button>
+          <input id="rebirthInput" type="number" min="0" value="0" onchange="setRebirths(this.value)" class="w-16 text-center bg-gray-900 border border-gray-700 rounded-lg py-1.5 font-bold" />
+          <button onclick="changeRebirths(1)" class="w-9 h-9 rounded-lg bg-purple-600 hover:bg-purple-500 font-bold">+</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-[#161922] border border-gray-800 rounded-xl p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-lg font-semibold text-sky-400">Multi-Item Rebirth Vault</h2>
+          <p class="text-xs text-gray-400">Shares 25 total slots with Flopptonium above</p>
+        </div>
+        <span id="vaultBadge" class="text-sm font-bold text-sky-400">0 / 25 Slots</span>
+      </div>
+      <div class="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden">
+        <div id="vaultBar" class="h-full bg-sky-500 transition-all duration-200" style="width:0%"></div>
+      </div>
+      <div id="itemsList" class="space-y-2"></div>
+      <div class="pt-2 border-t border-gray-800 flex gap-2">
+        <input id="customName" type="text" placeholder="Custom item name..." class="flex-1 bg-[#0f1117] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
+        <button onclick="addCustom()" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-sm font-semibold">+ Add New Custom</button>
+      </div>
+      <div class="flex justify-between text-xs text-gray-400">
+        <span id="spaceLeft">Remaining Space: 25 slots</span>
+        <button onclick="resetAll()" class="text-rose-400 hover:text-rose-300">Reset All to 0</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const MAX = 25;
+    let state = JSON.parse(localStorage.getItem('floppa2_v2')) || {
+      flop: 0, reserve: 0, rebirths: 0,
+      items: [
+        { name: 'Pumpkin Pies', count: 0, custom: false },
+        { name: 'Backroom Keys', count: 0, custom: false },
+        { name: 'Mega Breakfasts', count: 0, custom: false }
+      ]
+    };
+    let sec = 60, timer = null;
+    const usedSlots = () => state.flop + state.items.reduce((a, b) => a + b.count, 0);
+
+    function cubePrice(r) {
+      if (r === 0) return '$100q Cash';
+      if (r === 1) return '$400q Cash';
+      if (r === 2) return '$700q Cash';
+      if (r === 3) return '1 Gold';
+      if (r === 4) return '50 Gold';
+      if (r <= 13) return `${(r - 4) * 100} Gold`;
+      if (r <= 22) return `${r - 13}k Gold`;
+      if (r <= 31) return `${(r - 22) * 10}k Gold`;
+      if (r <= 40) return `${(r - 31) * 100}k Gold`;
+      return `${r - 40}m+ Gold`;
+    }
+
+    function changeFlop(d) { if (d > 0 && usedSlots() < MAX) state.flop++; if (d < 0 && state.flop > 0) state.flop--; render(); }
+    function setFlop(v) { const o = state.items.reduce((a, b) => a + b.count, 0); state.flop = Math.max(0, Math.min(MAX - o, parseInt(v) || 0)); render(); }
+    function changeReserve(d) { state.reserve = Math.max(0, Math.min(MAX, state.reserve + d)); render(); }
+    function setReserve(v) { state.reserve = Math.max(0, Math.min(MAX, parseInt(v) || 0)); render(); }
+    function changeRebirths(d) { state.rebirths = Math.max(0, state.rebirths + d); render(); }
+    function setRebirths(v) { state.rebirths = Math.max(0, parseInt(v) || 0); render(); }
+
+    function tryStartCountdown() {
+      if (state.flop <= 0) return;
+      if (state.flop - 1 < state.reserve || state.flop <= state.reserve) document.getElementById('confirmBox').classList.remove('hidden');
+      else startCountdown();
+    }
+    function hideConfirm() { document.getElementById('confirmBox').classList.add('hidden'); }
+    function startCountdown() {
+      if (state.flop <= 0) return;
+      state.flop--; hideConfirm(); clearInterval(timer); sec = 60; updateTimer();
+      timer = setInterval(() => { sec--; updateTimer(); if (sec <= 0) clearInterval(timer); }, 1000);
+      render();
+    }
+    function resetTimer() { clearInterval(timer); sec = 60; updateTimer(); }
+    function updateTimer() {
+      document.getElementById('timerText').textContent = `${sec}s`;
+      document.getElementById('timerBar').style.width = `${(sec / 60) * 100}%`;
+    }
+
+    function modItem(i, d) { if (d > 0 && usedSlots() < MAX) state.items[i].count++; if (d < 0 && state.items[i].count > 0) state.items[i].count--; render(); }
+    function delItem(i) { state.items.splice(i, 1); render(); }
+    function addCustom() {
+      const inp = document.getElementById('customName');
+      if (!inp.value.trim()) return;
+      state.items.push({ name: inp.value.trim(), count: 0, custom: true });
+      inp.value = ''; render();
+    }
+    function resetAll() { state.flop = 0; state.reserve = 0; state.items.forEach(i => i.count = 0); render(); }
+
+    function render() {
+      localStorage.setItem('floppa2_v2', JSON.stringify(state));
+      const used = usedSlots();
+      document.getElementById('headerVault').textContent = used;
+      document.getElementById('vaultBadge').textContent = `${used} / 25 Slots`;
+      document.getElementById('vaultBar').style.width = `${(used / MAX) * 100}%`;
+      document.getElementById('spaceLeft').textContent = `Remaining Space: ${MAX - used} slots`;
+      document.getElementById('flopInput').value = state.flop;
+      document.getElementById('reserveInput').value = state.reserve;
+      document.getElementById('rebirthInput').value = state.rebirths;
+      document.getElementById('boostTime').textContent = `${state.flop}m 0s`;
+      document.getElementById('cubeCost').textContent = cubePrice(state.rebirths);
+      document.getElementById('startBtn').disabled = state.flop <= 0;
+
+      const adv = document.getElementById('advisorBox');
+      if (state.flop === 0) adv.innerHTML = '<b>Advisor:</b> Stash is empty (0). Grind the reactor first!';
+      else if (state.flop <= state.reserve) adv.innerHTML = `<b>Hold:</b> At or below emergency reserve (${state.reserve}).`;
+      else adv.innerHTML = `<b>Good Purchase:</b> ${state.flop - state.reserve} above reserve—safe to pop once basic upgrades are active!`;
+
+      document.getElementById('itemsList').innerHTML = `
+        <div class="flex justify-between items-center bg-[#0f1117]/60 border border-gray-800 rounded-lg px-3.5 py-2.5">
+          <span class="text-sm font-medium text-emerald-400">Flopptonium (Synced)</span>
+          <span class="text-xs font-bold text-emerald-400">${state.flop} slots</span>
+        </div>
+      ` + state.items.map((it, i) => `
+        <div class="flex justify-between items-center bg-[#0f1117] border border-gray-800 rounded-lg px-3.5 py-2.5">
+          <span class="text-sm">${it.name} ${it.custom ? `<button onclick="delItem(${i})" class="text-rose-400 text-xs ml-1">✕</button>` : ''}</span>
+          <div class="flex items-center gap-2">
+            <button onclick="modItem(${i},-1)" class="w-8 h-8 rounded bg-gray-800 font-bold">−</button>
+            <span class="w-6 text-center text-sm font-bold">${it.count}</span>
+            <button onclick="modItem(${i},1)" class="w-8 h-8 rounded bg-sky-600 font-bold">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    render();
+  </script>
+</body>
+</html>
