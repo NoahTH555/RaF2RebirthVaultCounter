@@ -4,129 +4,147 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Raise a Floppa 2 — Vault & Rebirth Tracker</title>
-  <script src="https://tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f1117; color: #f3f4f6; min-height: 100vh; padding: 24px 16px; display: flex; justify-content: center; }
+    .wrap { width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 20px; }
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f2430; padding-bottom: 16px; }
+    h1 { font-size: 1.4rem; font-weight: 700; color: #fff; }
+    .sub { font-size: 0.82rem; color: #9ca3af; margin-top: 2px; }
+    .badge { padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: rgba(16,185,129,0.12); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+    .card { background: #161922; border: 1px solid #232836; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .box { background: #0f1117; border: 1px solid #232836; border-radius: 10px; padding: 14px; }
+    .btn { border: none; border-radius: 8px; color: #fff; font-weight: 700; cursor: pointer; transition: 0.15s; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-gray { background: #262b38; } .btn-gray:hover:not(:disabled) { background: #323849; }
+    .btn-green { background: #059669; } .btn-green:hover:not(:disabled) { background: #10b981; }
+    .btn-purple { background: #7c3aed; } .btn-purple:hover { background: #8b5cf6; }
+    .btn-sky { background: #0284c7; } .btn-sky:hover { background: #0ea5e9; }
+    .btn-amber { background: #f59e0b; color: #000; }
+    .sq-lg { width: 44px; height: 44px; font-size: 1.3rem; }
+    .sq-sm { width: 32px; height: 32px; font-size: 1rem; }
+    .num-lg { width: 80px; text-align: center; background: transparent; border: none; color: #fff; font-size: 2rem; font-weight: 800; }
+    .num-sm { width: 52px; text-align: center; background: #161922; border: 1px solid #2e3446; border-radius: 6px; color: #fbbf24; font-weight: 700; padding: 5px; }
+    .advisor { padding: 12px 14px; border-radius: 10px; font-size: 0.88rem; background: #1e2330; border: 1px solid #2e3446; line-height: 1.4; }
+    .bar-bg { width: 100%; height: 10px; background: #232836; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; transition: width 0.2s; }
+    .confirm { display: none; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); border-radius: 10px; padding: 12px; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.82rem; color: #fde68a; }
+    .confirm.show { display: flex; }
+    .txt-inp { flex: 1; background: #0f1117; border: 1px solid #2e3446; border-radius: 8px; padding: 9px 12px; color: #fff; font-size: 0.88rem; }
+  </style>
 </head>
-<body class="bg-[#0f1117] text-gray-100 min-h-screen p-4 md:p-8 flex justify-center font-sans">
-  <div class="w-full max-w-2xl space-y-6">
-    <header class="flex items-center justify-between border-b border-gray-800 pb-4">
+<body>
+  <div class="wrap">
+    <header>
       <div>
-        <h1 class="text-2xl font-bold text-white">Raise a Floppa 2 Tracker</h1>
-        <p class="text-sm text-gray-400">Flopptonium Stash, 25-Slot Vault & Time Cube Calculator</p>
+        <h1>Raise a Floppa 2 Tracker</h1>
+        <p class="sub">Flopptonium Stash, 25-Slot Vault & Time Cube Calculator</p>
       </div>
-      <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-        Vault: <span id="headerVault">0</span> / 25
-      </span>
+      <span class="badge">Vault: <span id="headerVault">0</span> / 25</span>
     </header>
 
-    <section class="bg-[#161922] border border-gray-800 rounded-xl p-5 space-y-4">
-      <div class="flex justify-between items-center">
+    <section class="card">
+      <div class="row-between">
         <div>
-          <h2 class="text-lg font-semibold text-emerald-400">Flopptonium in Vault</h2>
-          <p class="text-xs text-gray-400">60s of 5x cash per piece (1 slot each)</p>
+          <h2 style="color:#34d399;font-size:1.05rem;">Flopptonium in Vault</h2>
+          <p class="sub">60s of 5x cash per piece (1 slot each)</p>
         </div>
-        <div class="text-right">
-          <span class="text-xs text-gray-400 block">Total 5x Time</span>
-          <span id="boostTime" class="text-lg font-bold text-white">0m 0s</span>
+        <div style="text-align:right;">
+          <span class="sub" style="display:block;">Total 5x Time</span>
+          <strong id="boostTime" style="font-size:1.1rem;">0m 0s</strong>
         </div>
       </div>
 
-      <div class="flex items-center justify-between bg-[#0f1117] border border-gray-800 rounded-lg p-4">
-        <button onclick="changeFlop(-1)" class="w-11 h-11 rounded-lg bg-gray-800 hover:bg-gray-700 text-xl font-bold">−</button>
-        <div class="text-center">
-          <input id="flopInput" type="number" min="0" max="25" value="0" onchange="setFlop(this.value)" class="w-20 text-center bg-transparent text-3xl font-extrabold text-white focus:outline-none" />
-          <span class="block text-xs text-gray-500 uppercase">Flopptonium</span>
+      <div class="box row-between">
+        <button class="btn btn-gray sq-lg" onclick="changeFlop(-1)">−</button>
+        <div style="text-align:center;">
+          <input id="flopInput" class="num-lg" type="number" min="0" max="25" value="0" onchange="setFlop(this.value)" />
+          <span style="display:block;font-size:0.7rem;color:#6b7280;letter-spacing:1px;">FLOPPTONIUM</span>
         </div>
-        <button onclick="changeFlop(1)" class="w-11 h-11 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xl font-bold">+</button>
+        <button class="btn btn-green sq-lg" onclick="changeFlop(1)">+</button>
       </div>
 
-      <div class="flex items-center justify-between bg-[#0f1117]/60 border border-gray-800 rounded-lg px-4 py-3">
+      <div class="box row-between" style="padding:10px 14px;">
         <div>
-          <span class="text-sm font-medium text-gray-200">Emergency Reserve Limit</span>
-          <p class="text-xs text-gray-500">Asks "Are you sure?" before dropping below this</p>
+          <div style="font-size:0.88rem;font-weight:600;">Emergency Reserve Limit</div>
+          <div class="sub">Asks "Are you sure?" before dropping below this</div>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="changeReserve(-1)" class="w-8 h-8 rounded bg-gray-800 hover:bg-gray-700 font-bold">−</button>
-          <input id="reserveInput" type="number" min="0" max="25" value="0" onchange="setReserve(this.value)" class="w-12 text-center bg-gray-900 border border-gray-700 rounded py-1 text-sm font-bold text-amber-400" />
-          <button onclick="changeReserve(1)" class="w-8 h-8 rounded bg-gray-800 hover:bg-gray-700 font-bold">+</button>
-        </div>
-      </div>
-
-      <div id="advisorBox" class="rounded-lg p-3.5 border text-sm bg-gray-800/40 border-gray-700 text-gray-300"></div>
-
-      <div class="flex gap-3">
-        <button id="startBtn" onclick="tryStartCountdown()" class="flex-1 py-3 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 font-semibold text-white">
-          Start Countdown (−1 Flopptonium)
-        </button>
-        <button onclick="resetTimer()" class="py-3 px-4 rounded-lg bg-gray-800 hover:bg-gray-700 text-sm text-gray-300">
-          Reset Timer
-        </button>
-      </div>
-
-      <div id="confirmBox" class="hidden rounded-lg bg-amber-500/10 border border-amber-500/30 p-3.5 flex items-center justify-between gap-3">
-        <p class="text-xs text-amber-200 font-medium">⚠️ Are you sure? This will drop you below your emergency reserve limit!</p>
-        <div class="flex gap-2">
-          <button onclick="startCountdown()" class="px-3 py-1.5 rounded bg-amber-500 text-black font-bold text-xs">Yes</button>
-          <button onclick="hideConfirm()" class="px-3 py-1.5 rounded bg-gray-800 text-gray-200 text-xs">Cancel</button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button class="btn btn-gray sq-sm" onclick="changeReserve(-1)">−</button>
+          <input id="reserveInput" class="num-sm" type="number" min="0" max="25" value="0" onchange="setReserve(this.value)" />
+          <button class="btn btn-gray sq-sm" onclick="changeReserve(1)">+</button>
         </div>
       </div>
 
-      <div class="bg-[#0f1117] border border-gray-800 rounded-lg p-3">
-        <div class="flex justify-between text-xs mb-1.5">
-          <span class="text-gray-400">Active 5x Boost Timer</span>
-          <span id="timerText" class="font-mono font-bold text-emerald-400">60s</span>
+      <div id="advisorBox" class="advisor"></div>
+
+      <div style="display:flex;gap:10px;">
+        <button id="startBtn" class="btn btn-green" style="flex:1;padding:12px;font-size:0.92rem;" onclick="tryStartCountdown()">Start Countdown (−1 Flopptonium)</button>
+        <button class="btn btn-gray" style="padding:12px 16px;font-size:0.85rem;" onclick="resetTimer()">Reset Timer</button>
+      </div>
+
+      <div id="confirmBox" class="confirm">
+        <span>⚠️ Are you sure? This drops you below your emergency reserve!</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-amber" style="padding:6px 12px;font-size:0.78rem;" onclick="startCountdown()">Yes</button>
+          <button class="btn btn-gray" style="padding:6px 12px;font-size:0.78rem;" onclick="hideConfirm()">Cancel</button>
         </div>
-        <div class="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden">
-          <div id="timerBar" class="h-full bg-emerald-500 transition-all duration-200" style="width:100%"></div>
+      </div>
+
+      <div class="box" style="padding:10px 14px;">
+        <div class="row-between" style="font-size:0.78rem;margin-bottom:6px;">
+          <span style="color:#9ca3af;">Active 5x Boost Timer</span>
+          <strong id="timerText" style="color:#34d399;font-family:monospace;">60s</strong>
         </div>
+        <div class="bar-bg"><div id="timerBar" class="bar-fill" style="width:100%;background:#10b981;"></div></div>
       </div>
     </section>
-    <section class="bg-[#161922] border border-gray-800 rounded-xl p-5 space-y-4">
-      <div class="flex justify-between items-center">
+    <section class="card">
+      <div class="row-between">
         <div>
-          <h2 class="text-lg font-semibold text-purple-400">Rebirth Time Cube Calculator</h2>
-          <p class="text-xs text-gray-400">Exact price based on total rebirths</p>
+          <h2 style="color:#c084fc;font-size:1.05rem;">Rebirth Time Cube Calculator</h2>
+          <p class="sub">Exact price based on total rebirths</p>
         </div>
-        <div class="text-right">
-          <span class="text-xs text-gray-400 block">Next Cube Cost</span>
-          <span id="cubeCost" class="text-xl font-extrabold text-amber-400">$100q Cash</span>
+        <div style="text-align:right;">
+          <span class="sub" style="display:block;">Next Cube Cost</span>
+          <strong id="cubeCost" style="font-size:1.2rem;color:#fbbf24;">$100q Cash</strong>
         </div>
       </div>
-      <div class="flex items-center justify-between bg-[#0f1117] border border-gray-800 rounded-lg p-3.5">
-        <span class="text-sm font-medium">Current Total Rebirths:</span>
-        <div class="flex items-center gap-2">
-          <button onclick="changeRebirths(-1)" class="w-9 h-9 rounded-lg bg-gray-800 hover:bg-gray-700 font-bold">−</button>
-          <input id="rebirthInput" type="number" min="0" value="0" onchange="setRebirths(this.value)" class="w-16 text-center bg-gray-900 border border-gray-700 rounded-lg py-1.5 font-bold" />
-          <button onclick="changeRebirths(1)" class="w-9 h-9 rounded-lg bg-purple-600 hover:bg-purple-500 font-bold">+</button>
+      <div class="box row-between" style="padding:12px 14px;">
+        <span style="font-size:0.9rem;font-weight:500;">Current Total Rebirths:</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="btn btn-gray sq-sm" onclick="changeRebirths(-1)">−</button>
+          <input id="rebirthInput" class="num-sm" style="color:#fff;width:64px;" type="number" min="0" value="0" onchange="setRebirths(this.value)" />
+          <button class="btn btn-purple sq-sm" onclick="changeRebirths(1)">+</button>
         </div>
       </div>
     </section>
 
-    <section class="bg-[#161922] border border-gray-800 rounded-xl p-5 space-y-4">
-      <div class="flex justify-between items-center">
+    <section class="card">
+      <div class="row-between">
         <div>
-          <h2 class="text-lg font-semibold text-sky-400">Multi-Item Rebirth Vault</h2>
-          <p class="text-xs text-gray-400">Shares 25 total slots with Flopptonium above</p>
+          <h2 style="color:#38bdf8;font-size:1.05rem;">Multi-Item Rebirth Vault</h2>
+          <p class="sub">Shares 25 total slots with Flopptonium above</p>
         </div>
-        <span id="vaultBadge" class="text-sm font-bold text-sky-400">0 / 25 Slots</span>
+        <strong id="vaultBadge" style="font-size:0.9rem;color:#38bdf8;">0 / 25 Slots</strong>
       </div>
-      <div class="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden">
-        <div id="vaultBar" class="h-full bg-sky-500 transition-all duration-200" style="width:0%"></div>
+      <div class="bar-bg"><div id="vaultBar" class="bar-fill" style="width:0%;background:#0ea5e9;"></div></div>
+      <div id="itemsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div style="display:flex;gap:8px;padding-top:8px;border-top:1px solid #232836;">
+        <input id="customName" class="txt-inp" type="text" placeholder="Custom item name..." />
+        <button class="btn btn-sky" style="padding:9px 14px;font-size:0.85rem;" onclick="addCustom()">+ Add New Custom</button>
       </div>
-      <div id="itemsList" class="space-y-2"></div>
-      <div class="pt-2 border-t border-gray-800 flex gap-2">
-        <input id="customName" type="text" placeholder="Custom item name..." class="flex-1 bg-[#0f1117] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
-        <button onclick="addCustom()" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-sm font-semibold">+ Add New Custom</button>
-      </div>
-      <div class="flex justify-between text-xs text-gray-400">
+      <div class="row-between" style="font-size:0.78rem;color:#9ca3af;">
         <span id="spaceLeft">Remaining Space: 25 slots</span>
-        <button onclick="resetAll()" class="text-rose-400 hover:text-rose-300">Reset All to 0</button>
+        <button onclick="resetAll()" style="background:none;border:none;color:#fb7185;cursor:pointer;font-size:0.78rem;">Reset All to 0</button>
       </div>
     </section>
   </div>
 
   <script>
     const MAX = 25;
-    let state = JSON.parse(localStorage.getItem('floppa2_v2')) || {
+    let state = JSON.parse(localStorage.getItem('floppa2_v3')) || {
       flop: 0, reserve: 0, rebirths: 0,
       items: [
         { name: 'Pumpkin Pies', count: 0, custom: false },
@@ -159,10 +177,10 @@
 
     function tryStartCountdown() {
       if (state.flop <= 0) return;
-      if (state.flop - 1 < state.reserve || state.flop <= state.reserve) document.getElementById('confirmBox').classList.remove('hidden');
+      if (state.flop - 1 < state.reserve || state.flop <= state.reserve) document.getElementById('confirmBox').classList.add('show');
       else startCountdown();
     }
-    function hideConfirm() { document.getElementById('confirmBox').classList.add('hidden'); }
+    function hideConfirm() { document.getElementById('confirmBox').classList.remove('show'); }
     function startCountdown() {
       if (state.flop <= 0) return;
       state.flop--; hideConfirm(); clearInterval(timer); sec = 60; updateTimer();
@@ -186,7 +204,7 @@
     function resetAll() { state.flop = 0; state.reserve = 0; state.items.forEach(i => i.count = 0); render(); }
 
     function render() {
-      localStorage.setItem('floppa2_v2', JSON.stringify(state));
+      localStorage.setItem('floppa2_v3', JSON.stringify(state));
       const used = usedSlots();
       document.getElementById('headerVault').textContent = used;
       document.getElementById('vaultBadge').textContent = `${used} / 25 Slots`;
@@ -200,22 +218,22 @@
       document.getElementById('startBtn').disabled = state.flop <= 0;
 
       const adv = document.getElementById('advisorBox');
-      if (state.flop === 0) adv.innerHTML = '<b>Advisor:</b> Stash is empty (0). Grind the reactor first!';
-      else if (state.flop <= state.reserve) adv.innerHTML = `<b>Hold:</b> At or below emergency reserve (${state.reserve}).`;
-      else adv.innerHTML = `<b>Good Purchase:</b> ${state.flop - state.reserve} above reserve—safe to pop once basic upgrades are active!`;
+      if (state.flop === 0) adv.innerHTML = '<strong>Advisor:</strong> Stash is empty (0). Grind the reactor first!';
+      else if (state.flop <= state.reserve) adv.innerHTML = `<strong>Hold:</strong> At or below emergency reserve (${state.reserve}).`;
+      else adv.innerHTML = `<strong>Good Purchase:</strong> ${state.flop - state.reserve} above reserve—safe to pop once basic upgrades are active!`;
 
       document.getElementById('itemsList').innerHTML = `
-        <div class="flex justify-between items-center bg-[#0f1117]/60 border border-gray-800 rounded-lg px-3.5 py-2.5">
-          <span class="text-sm font-medium text-emerald-400">Flopptonium (Synced)</span>
-          <span class="text-xs font-bold text-emerald-400">${state.flop} slots</span>
+        <div class="box row-between" style="padding:10px 14px;opacity:0.85;">
+          <span style="font-size:0.88rem;font-weight:600;color:#34d399;">Flopptonium (Synced)</span>
+          <strong style="font-size:0.82rem;color:#34d399;">${state.flop} slots</strong>
         </div>
       ` + state.items.map((it, i) => `
-        <div class="flex justify-between items-center bg-[#0f1117] border border-gray-800 rounded-lg px-3.5 py-2.5">
-          <span class="text-sm">${it.name} ${it.custom ? `<button onclick="delItem(${i})" class="text-rose-400 text-xs ml-1">✕</button>` : ''}</span>
-          <div class="flex items-center gap-2">
-            <button onclick="modItem(${i},-1)" class="w-8 h-8 rounded bg-gray-800 font-bold">−</button>
-            <span class="w-6 text-center text-sm font-bold">${it.count}</span>
-            <button onclick="modItem(${i},1)" class="w-8 h-8 rounded bg-sky-600 font-bold">+</button>
+        <div class="box row-between" style="padding:10px 14px;">
+          <span style="font-size:0.88rem;">${it.name} ${it.custom ? `<button onclick="delItem(${i})" style="background:none;border:none;color:#fb7185;cursor:pointer;margin-left:6px;">✕</button>` : ''}</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="btn btn-gray sq-sm" onclick="modItem(${i},-1)">−</button>
+            <strong style="width:24px;text-align:center;font-size:0.9rem;">${it.count}</strong>
+            <button class="btn btn-sky sq-sm" onclick="modItem(${i},1)">+</button>
           </div>
         </div>
       `).join('');
